@@ -1,0 +1,461 @@
+import React, { useState, useEffect } from 'react';
+import { BookOpen, CheckCircle, Clock, ChevronRight, ChevronLeft, RotateCcw, Award, Book, Brain, LayoutGrid, ArrowRight } from 'lucide-react';
+
+// --- DATA KANDUNGAN (Berdasarkan Slaid) ---
+
+const slideContent = [
+  {
+    title: "Pengenalan EKSA",
+    content: "Ekosistem Kondusif Sektor Awam (EKSA) bertujuan sebagai garis panduan seragam untuk auditor, memudahkan penilaian berdasarkan etika, dan memastikan standard kerja yang tinggi.",
+    points: [
+      "Garis panduan seragam",
+      "Memudahkan penilaian auditor",
+      "Meningkatkan imej korporat",
+      "Menyemarakkan aktiviti kreativiti dan inovasi"
+    ]
+  },
+  {
+    title: "Evolusi & Latar Belakang",
+    content: "Transformasi daripada Amalan 5S kepada EKSA melibatkan pengembangan komponen penilaian daripada 3 kepada 6 komponen utama.",
+    points: [
+      "Penjenamaan semula 5S",
+      "Menitikberatkan persekitaran kondusif",
+      "6 Komponen Utama Penilaian"
+    ]
+  },
+  {
+    title: "Proses Pengauditan",
+    content: "Aliran kerja bermula dari permohonan hingga persijilan.",
+    steps: [
+      "Permohonan (Sebulan sebelum)",
+      "Audit Dalam (Markah > 80%)",
+      "Auditan MAMPU (Juruaudit turun padang)",
+      "Laporan Penambahbaikan",
+      "Persijilan (Sah 2 tahun)"
+    ]
+  }
+];
+
+const componentsData = [
+  { id: 'A', title: 'Komponen A', desc: 'Keperluan Utama Pelaksanaan', details: 'Dasar, Jawatankuasa, Penilaian, Pengiktirafan' },
+  { id: 'B', title: 'Komponen B', desc: 'Ruang Tempat Kerja', details: 'Fizikal, Lantai, Dinding, Lampu, Susun Atur' },
+  { id: 'C', title: 'Komponen C', desc: 'Tempat Umum', details: 'Lobi, Kaunter, Bilik Mesyuarat, Pantri, Tandas' },
+  { id: 'D', title: 'Komponen D', desc: 'Keselamatan Persekitaran', details: 'Pelan Kecemasan, Pendawaian, Pencegahan Kebakaran' },
+  { id: 'E', title: 'Komponen E', desc: 'Kawasan Persekitaran', details: 'Tempat Parkir, Pondok Pengawal, Landskap' },
+  { id: 'F', title: 'Komponen F', desc: 'Tempat Khusus', details: 'Pusat Latihan, Hospital, Masjid, Mahkamah, dll.' },
+];
+
+const quizQuestions = [
+  {
+    question: "Berapakah jumlah komponen utama dalam penilaian EKSA?",
+    options: ["3 Komponen", "5 Komponen", "6 Komponen", "8 Komponen"],
+    answer: 2 // index of correct answer
+  },
+  {
+    question: "Apakah fokus utama Komponen D?",
+    options: ["Tempat Umum", "Keselamatan Persekitaran", "Tempat Khusus", "Ruang Pejabat"],
+    answer: 1
+  },
+  {
+    question: "Surat permohonan audit perlu dihantar berapa lama sebelum tarikh audit?",
+    options: ["1 Minggu", "2 Minggu", "1 Bulan", "3 Bulan"],
+    answer: 2
+  },
+  {
+    question: "Apakah markah minimum Audit Dalam sebelum memohon audit MAMPU?",
+    options: ["70%", "75%", "80%", "85%"],
+    answer: 2
+  },
+  {
+    question: "Manakah antara berikut BUKAN sebahagian daripada Komponen C (Tempat Umum)?",
+    options: ["Lobi Utama", "Pantri", "Surau", "Bilik Server"],
+    answer: 3
+  }
+];
+
+// --- KOMPONEN UI KECIL ---
+
+const Card = ({ children, className = "" }) => (
+  <div className={`bg-white rounded-xl shadow-lg p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const Button = ({ children, onClick, variant = "primary", className = "", disabled = false }) => {
+  const baseStyle = "px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2";
+  const variants = {
+    primary: "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disabled:bg-blue-300",
+    secondary: "bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300",
+    outline: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50",
+    danger: "bg-red-500 text-white hover:bg-red-600"
+  };
+  
+  return (
+    <button 
+      onClick={onClick} 
+      disabled={disabled}
+      className={`${baseStyle} ${variants[variant]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+};
+
+// --- MODUL UTAMA APLIKASI ---
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('belajar'); // belajar, komponen, kad, kuiz
+
+  // --- Render Navigation ---
+  const renderNav = () => (
+    <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="flex justify-between items-center h-16">
+          <div className="font-bold text-xl text-blue-800 flex items-center gap-2">
+            <Award className="w-6 h-6" />
+            Kursus EKSA
+          </div>
+          <div className="flex gap-2 overflow-x-auto">
+            <NavBtn id="belajar" icon={<BookOpen size={18} />} label="Nota" />
+            <NavBtn id="komponen" icon={<LayoutGrid size={18} />} label="Komponen" />
+            <NavBtn id="kad" icon={<Brain size={18} />} label="Hafalan" />
+            <NavBtn id="kuiz" icon={<CheckCircle size={18} />} label="Kuiz" />
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+
+  const NavBtn = ({ id, icon, label }) => (
+    <button
+      onClick={() => setActiveTab(id)}
+      className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+        activeTab === id 
+          ? "bg-blue-100 text-blue-700" 
+          : "text-gray-600 hover:bg-gray-50"
+      }`}
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+    </button>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-800 font-sans">
+      {renderNav()}
+      <main className="max-w-4xl mx-auto p-4 py-8">
+        {activeTab === 'belajar' && <LearningModule />}
+        {activeTab === 'komponen' && <ComponentExplorer />}
+        {activeTab === 'kad' && <FlashcardsModule />}
+        {activeTab === 'kuiz' && <QuizModule />}
+      </main>
+      
+      <footer className="text-center text-gray-400 text-sm py-8">
+        <p>© 2025 Kursus EKSA Interaktif | Berdasarkan Tatacara Pengauditan</p>
+      </footer>
+    </div>
+  );
+}
+
+// --- MODUL 1: NOTA PEMBELAJARAN (SLIDES) ---
+function LearningModule() {
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  const nextSlide = () => setSlideIndex(prev => Math.min(prev + 1, slideContent.length - 1));
+  const prevSlide = () => setSlideIndex(prev => Math.max(prev - 1, 0));
+
+  const current = slideContent[slideIndex];
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-800">Modul Pembelajaran</h2>
+        <span className="text-sm font-medium bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
+          Slaid {slideIndex + 1} / {slideContent.length}
+        </span>
+      </div>
+
+      <Card className="min-h-[400px] flex flex-col justify-between border-t-4 border-blue-500">
+        <div>
+          <h3 className="text-3xl font-bold text-blue-900 mb-6">{current.title}</h3>
+          <p className="text-lg text-gray-600 leading-relaxed mb-8">
+            {current.content}
+          </p>
+
+          {current.points && (
+            <ul className="grid gap-3">
+              {current.points.map((pt, i) => (
+                <li key={i} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                  <div className="mt-1 bg-blue-500 rounded-full p-1"></div>
+                  <span className="font-medium text-gray-700">{pt}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {current.steps && (
+             <div className="space-y-2 mt-4">
+                {current.steps.map((step, i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+                      {i + 1}
+                    </div>
+                    <div className="flex-grow p-3 border border-gray-200 rounded-lg shadow-sm">
+                      {step}
+                    </div>
+                  </div>
+                ))}
+             </div>
+          )}
+        </div>
+
+        <div className="flex justify-between mt-8 pt-6 border-t">
+          <Button onClick={prevSlide} disabled={slideIndex === 0} variant="secondary">
+            <ChevronLeft size={20} /> Sebelumnya
+          </Button>
+          <Button onClick={nextSlide} disabled={slideIndex === slideContent.length - 1}>
+            Seterusnya <ChevronRight size={20} />
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// --- MODUL 2: EXPLORER KOMPONEN ---
+function ComponentExplorer() {
+  const [selectedId, setSelectedId] = useState(null);
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center mb-8">
+        <h2 className="text-2xl font-bold text-gray-800">6 Komponen Penilaian</h2>
+        <p className="text-gray-600">Klik pada setiap kad untuk melihat perincian.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {componentsData.map((comp) => (
+          <div 
+            key={comp.id}
+            onClick={() => setSelectedId(selectedId === comp.id ? null : comp.id)}
+            className={`cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
+              selectedId === comp.id ? 'ring-2 ring-blue-500 scale-105 z-10' : ''
+            }`}
+          >
+            <Card className={`h-full border-l-4 ${
+              selectedId === comp.id ? 'border-blue-600 bg-blue-50' : 'border-gray-300'
+            }`}>
+              <div className="flex justify-between items-start mb-2">
+                <span className="text-4xl font-black text-gray-200">{comp.id}</span>
+                {selectedId === comp.id && <CheckCircle className="text-blue-600" size={20}/>}
+              </div>
+              <h3 className="text-xl font-bold text-gray-800 mb-1">{comp.title}</h3>
+              <p className="font-medium text-blue-600 mb-2">{comp.desc}</p>
+              
+              <div className={`overflow-hidden transition-all duration-300 ${
+                selectedId === comp.id ? 'max-h-40 opacity-100 mt-4' : 'max-h-0 opacity-0'
+              }`}>
+                <p className="text-sm text-gray-600 bg-white p-3 rounded border">
+                  <strong>Fokus:</strong> {comp.details}
+                </p>
+              </div>
+            </Card>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// --- MODUL 3: FLASH CARDS (KAD IMBASAN) ---
+function FlashcardsModule() {
+  const [currentCard, setCurrentCard] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const handleNext = () => {
+    setIsFlipped(false);
+    setTimeout(() => {
+      setCurrentCard((prev) => (prev + 1) % componentsData.length);
+    }, 200);
+  };
+
+  const item = componentsData[currentCard];
+
+  return (
+    <div className="flex flex-col items-center space-y-8 py-10">
+       <div className="text-center">
+        <h2 className="text-2xl font-bold">Kad Imbasan Memori</h2>
+        <p className="text-gray-500">Uji ingatan anda tentang komponen EKSA</p>
+      </div>
+
+      {/* Card Container */}
+      <div 
+        className="relative w-full max-w-md h-64 perspective-1000 cursor-pointer group"
+        onClick={() => setIsFlipped(!isFlipped)}
+      >
+        <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
+          
+          {/* Front */}
+          <div className="absolute w-full h-full backface-hidden bg-white border-2 border-blue-100 rounded-2xl shadow-xl flex flex-col items-center justify-center p-8">
+            <span className="text-sm text-gray-400 uppercase tracking-widest mb-4">Komponen</span>
+            <h3 className="text-6xl font-black text-blue-600">{item.id}</h3>
+            <p className="mt-4 text-gray-500 text-sm animate-pulse">Klik untuk lihat jawapan</p>
+          </div>
+
+          {/* Back */}
+          <div className="absolute w-full h-full backface-hidden rotate-y-180 bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-2xl shadow-xl flex flex-col items-center justify-center p-8 text-center">
+             <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+             <p className="text-blue-100 text-lg">{item.desc}</p>
+             <div className="mt-4 pt-4 border-t border-blue-500/50 w-full">
+                <p className="text-xs text-blue-200">{item.details}</p>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-4">
+        <Button onClick={() => setIsFlipped(!isFlipped)} variant="outline">
+          <RotateCcw size={18} /> Pusing Kad
+        </Button>
+        <Button onClick={handleNext} variant="primary">
+          Seterusnya <ArrowRight size={18} />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// --- MODUL 4: KUIZ & PEMASA ---
+function QuizModule() {
+  const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(60); // 60 saat untuk keseluruhan kuiz
+
+  // Timer Logic
+  useEffect(() => {
+    let timer;
+    if (started && !finished && timeLeft > 0) {
+      timer = setInterval(() => {
+        setTimeLeft((prev) => prev - 1);
+      }, 1000);
+    } else if (timeLeft === 0) {
+      setFinished(true);
+    }
+    return () => clearInterval(timer);
+  }, [started, finished, timeLeft]);
+
+  const handleAnswer = (index) => {
+    if (index === quizQuestions[currentQ].answer) {
+      setScore(score + 1);
+    }
+    
+    if (currentQ < quizQuestions.length - 1) {
+      setCurrentQ(currentQ + 1);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const restartQuiz = () => {
+    setStarted(false);
+    setFinished(false);
+    setCurrentQ(0);
+    setScore(0);
+    setTimeLeft(60);
+  };
+
+  if (!started) {
+    return (
+      <Card className="text-center py-12 max-w-lg mx-auto">
+        <Award className="w-20 h-20 text-blue-500 mx-auto mb-6" />
+        <h2 className="text-3xl font-bold text-gray-800 mb-2">Ujian Kefahaman EKSA</h2>
+        <p className="text-gray-600 mb-8">
+          Jawab {quizQuestions.length} soalan dalam masa 60 saat. Adakah anda bersedia?
+        </p>
+        <Button onClick={() => setStarted(true)} className="mx-auto text-lg px-8 py-3">
+          Mula Kuiz
+        </Button>
+      </Card>
+    );
+  }
+
+  if (finished) {
+    const percentage = (score / quizQuestions.length) * 100;
+    let feedback = "";
+    if (percentage === 100) feedback = "Cemerlang! Anda pakar EKSA.";
+    else if (percentage >= 80) feedback = "Hebat! Hampir sempurna.";
+    else feedback = "Boleh cuba lagi untuk memantapkan pemahaman.";
+
+    return (
+      <Card className="text-center py-12 max-w-lg mx-auto">
+        <h2 className="text-2xl font-bold text-gray-800 mb-6">Keputusan</h2>
+        <div className="text-6xl font-black text-blue-600 mb-2">{score}/{quizQuestions.length}</div>
+        <p className="text-xl font-medium text-gray-700 mb-8">{feedback}</p>
+        
+        <div className="bg-gray-100 p-4 rounded-lg mb-8 text-left">
+            <h4 className="font-bold text-gray-700 mb-2">Ringkasan:</h4>
+            <ul className="text-sm space-y-1 text-gray-600">
+                <li>Masa berbaki: {timeLeft} saat</li>
+                <li>Ketepatan: {percentage}%</li>
+            </ul>
+        </div>
+
+        <Button onClick={restartQuiz} variant="outline" className="mx-auto">
+          <RotateCcw size={18} /> Cuba Lagi
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="max-w-xl mx-auto">
+      {/* Header Info */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex items-center gap-2 text-red-600 font-bold bg-red-50 px-3 py-1 rounded-full">
+          <Clock size={18} />
+          <span>{timeLeft}s</span>
+        </div>
+        <div className="text-gray-500 font-medium">
+          Soalan {currentQ + 1} / {quizQuestions.length}
+        </div>
+      </div>
+
+      {/* Question Card */}
+      <Card className="mb-6">
+        <h3 className="text-xl font-bold text-gray-800 mb-6 leading-relaxed">
+          {quizQuestions[currentQ].question}
+        </h3>
+        
+        <div className="space-y-3">
+          {quizQuestions[currentQ].options.map((option, index) => (
+            <button
+              key={index}
+              onClick={() => handleAnswer(index)}
+              className="w-full text-left p-4 rounded-lg border border-gray-200 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200 font-medium text-gray-700 flex justify-between group"
+            >
+              {option}
+              <ChevronRight className="opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity" />
+            </button>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// Tambahan CSS untuk animasi flip
+const styles = `
+  .perspective-1000 { perspective: 1000px; }
+  .transform-style-3d { transform-style: preserve-3d; }
+  .backface-hidden { backface-visibility: hidden; }
+  .rotate-y-180 { transform: rotateY(180deg); }
+`;
+
+// Inject styles into head (quick fix for single file component style injection)
+if (typeof document !== 'undefined') {
+    const styleSheet = document.createElement("style");
+    styleSheet.innerText = styles;
+    document.head.appendChild(styleSheet);
+}
